@@ -1,29 +1,28 @@
 {
   "schemaVersion": 1,
-  "observedDate": "2026-09-28",
+  "observedDate": "2026-12-07",
   "added": [
-    "Playlist_Showdown_BlastBerryNoBuildDuos_CTS",
-    "Playlist_Showdown_DashBerryNoBuildDuos_CTS",
-    "Playlist_Showdown_PiperBootNoBuildDuos_CTS",
-    "Playlist_Showdown_RE_BlastBerryNoBuildSolo_CTS",
-    "Playlist_Showdown_RE_BlastBerrySolo_CTS",
-    "Playlist_Showdown_RE_DashBerryNoBuildSolo_CTS",
-    "Playlist_Showdown_RE_DashBerrySolo_CTS",
-    "Playlist_Showdown_RE_MatchMistNoBuildSolo_CTS",
-    "Playlist_Showdown_RE_MatchMistSolo_CTS",
-    "Playlist_Showdown_RE_PiperBootNoBuildSolo_CTS",
-    "Playlist_Showdown_RE_PiperBootSolo_CTS",
-    "Playlist_Showdown_RE_PunchBerryNoBuildDuo_CTS",
-    "Playlist_Showdown_RE_PunchBerryNoBuildSolo_CTS",
-    "Playlist_Showdown_RE_PunchBerrySolo_CTS",
-    "Playlist_Showdown_RE_RopeSmileNoBuildDuo_CTS",
-    "Playlist_Showdown_RE_RopeSmileNoBuildSolo_CTS",
-    "Playlist_Showdown_RE_SourSpawnNoBuildSolo_CTS",
-    "Playlist_Showdown_RE_SourSpawnSolo_CTS",
-    "Playlist_Showdown_RE_TimberStakeNoBuildSolo_CTS",
-    "Playlist_Showdown_RE_TimberStakeSolo_CTS",
-    "Playlist_Showdown_SourSpawnNoBuildDuos_CTS",
-    "Playlist_Showdown_TimberStakeNoBuildDuo_CTS"
+    "Playlist_BlendHeadedDuo",
+    "Playlist_BlendHeadedNoBuildDuo",
+    "Playlist_BlendHeadedNoBuildSolo",
+    "Playlist_BlendHeadedNoBuildSquad",
+    "Playlist_BlendHeadedSolo",
+    "Playlist_BlendHeadedSquad",
+    "Playlist_BrightCalm_Solo",
+    "Playlist_BrightCalm_Squad",
+    "Playlist_BrotherBouquet",
+    "Playlist_BrotherBouquet_NoBuild_Duo",
+    "Playlist_BrotherBouquet_NoBuild_Solo",
+    "Playlist_BrotherBouquet_NoBuild_Squad",
+    "Playlist_BrotherBouquet_Solo",
+    "Playlist_BrotherBouquet_Squad",
+    "Playlist_Habanero_BlendHeaded_Duos",
+    "Playlist_Habanero_BlendHeaded_Solo",
+    "Playlist_Habanero_BlendHeaded_Squads",
+    "Playlist_Habanero_NoBuild_BlendHeaded_Duos",
+    "Playlist_Habanero_NoBuild_BlendHeaded_Solo",
+    "Playlist_Habanero_NoBuild_BlendHeaded_Squads",
+    "Playlist_VegaMapTest"
   ],
   "changed": [],
   "preserved": [
@@ -39,6 +38,10 @@
     "Playlist_ForbiddenFruitNoBuildBRSolo",
     "Playlist_ForbiddenFruitNoBuildBRSquad",
     "Playlist_ForbiddenFruitOldNoBuildBRSolo",
+    "Playlist_FoxtrotSquad",
+    "Playlist_FoxtrotSquad_Alt",
+    "Playlist_LightBunny_Duo",
+    "Playlist_MiniBread",
     "Playlist_NoBuild_BlastBerry_Duo",
     "Playlist_NoBuild_BlastBerry_Solo",
     "Playlist_NoBuild_BlastBerry_Squad",
@@ -133,6 +136,10 @@
     },
     {
       "playlist_name": "Playlist_BR_Lite",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_BrotherBouquetItemTest",
       "reason": "unsupported-or-insufficient-evidence"
     },
     {
@@ -956,10 +963,6 @@
       "reason": "unsupported-or-insufficient-evidence"
     },
     {
-      "playlist_name": "Playlist_LightBunny_Solo",
-      "reason": "unsupported-or-insufficient-evidence"
-    },
-    {
       "playlist_name": "Playlist_LocomotionInitiative",
       "reason": "unsupported-or-insufficient-evidence"
     },
@@ -997,6 +1000,14 @@
     },
     {
       "playlist_name": "Playlist_MeltDisarmed_Trios",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_MovementTests",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_MovementTests_ZB",
       "reason": "unsupported-or-insufficient-evidence"
     },
     {
@@ -1109,6 +1120,22 @@
     },
     {
       "playlist_name": "Playlist_Showdown_Duos",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_Showdown_FP_CTS_BrotherBouquetNoBuildSolo",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_Showdown_FP_CTS_BrotherBouquetNoBuildSquads",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_Showdown_FP_CTS_BrotherBouquetSolo",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_Showdown_FP_CTS_BrotherBouquetSquads",
       "reason": "unsupported-or-insufficient-evidence"
     },
     {
@@ -1372,6 +1399,10 @@
       "reason": "unsupported-or-insufficient-evidence"
     },
     {
+      "playlist_name": "Playlist_ShowdownTournament_FN_NoBuildBR_RC_Trios",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
       "playlist_name": "Playlist_ShowdownTournament_FN_NoBuildBR_Solo",
       "reason": "unsupported-or-insufficient-evidence"
     },
@@ -1409,6 +1440,10 @@
     },
     {
       "playlist_name": "Playlist_ShowdownTournament_FN_RC_Squads",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_ShowdownTournament_FN_RC_Trios",
       "reason": "unsupported-or-insufficient-evidence"
     },
     {
@@ -1465,6 +1500,90 @@
     },
     {
       "playlist_name": "Playlist_ShowdownTournament_ForbiddenFruitBuildSolo",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_ShowdownTournament_FP_BrotherBouquetItemTest",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_ShowdownTournament_FP_BrotherBouquetNoBuildSolo_CR",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_ShowdownTournament_FP_BrotherBouquetNoBuildSolo_NPM",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_ShowdownTournament_FP_BrotherBouquetNoBuildSolo_PBM",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_ShowdownTournament_FP_BrotherBouquetNoBuildSolo_RC",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_ShowdownTournament_FP_BrotherBouquetNoBuildSquads_CR",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_ShowdownTournament_FP_BrotherBouquetNoBuildSquads_NPM",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_ShowdownTournament_FP_BrotherBouquetNoBuildSquads_PBM",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_ShowdownTournament_FP_BrotherBouquetNoBuildSquads_RC",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_ShowdownTournament_FP_BrotherBouquetNoBuilSolo_CR",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_ShowdownTournament_FP_BrotherBouquetNoBuilSolo_NPM",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_ShowdownTournament_FP_BrotherBouquetNoBuilSolo_PBM",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_ShowdownTournament_FP_BrotherBouquetNoBuilSolo_RC",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_ShowdownTournament_FP_BrotherBouquetSolo_CR",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_ShowdownTournament_FP_BrotherBouquetSolo_NPM",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_ShowdownTournament_FP_BrotherBouquetSolo_PBM",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_ShowdownTournament_FP_BrotherBouquetSolo_RC",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_ShowdownTournament_FP_BrotherBouquetSquads_CR",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_ShowdownTournament_FP_BrotherBouquetSquads_NPM",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_ShowdownTournament_FP_BrotherBouquetSquads_PBM",
+      "reason": "unsupported-or-insufficient-evidence"
+    },
+    {
+      "playlist_name": "Playlist_ShowdownTournament_FP_BrotherBouquetSquads_RC",
       "reason": "unsupported-or-insufficient-evidence"
     },
     {
@@ -1946,7 +2065,7 @@
         "sources": [
           "fortnite-api.com/v1/playlists"
         ],
-        "observedDate": "2026-09-28",
+        "observedDate": "2026-12-07",
         "confidence": "source-derived"
       },
       "official_display_name": null,
@@ -1963,7 +2082,7 @@
         "sources": [
           "fortnite-api.com/v1/playlists"
         ],
-        "observedDate": "2026-09-28",
+        "observedDate": "2026-12-07",
         "confidence": "source-derived"
       },
       "official_display_name": null,
@@ -1980,7 +2099,7 @@
         "sources": [
           "fortnite-api.com/v1/playlists"
         ],
-        "observedDate": "2026-09-28",
+        "observedDate": "2026-12-07",
         "confidence": "source-derived"
       },
       "official_display_name": null,
@@ -2069,7 +2188,7 @@
         "sources": [
           "fortnite-api.com/v1/playlists"
         ],
-        "observedDate": "2026-09-28",
+        "observedDate": "2026-12-07",
         "confidence": "source-derived"
       },
       "official_display_name": null,
@@ -2086,7 +2205,7 @@
         "sources": [
           "fortnite-api.com/v1/playlists"
         ],
-        "observedDate": "2026-09-28",
+        "observedDate": "2026-12-07",
         "confidence": "source-derived"
       },
       "official_display_name": null,
@@ -2103,7 +2222,7 @@
         "sources": [
           "fortnite-api.com/v1/playlists"
         ],
-        "observedDate": "2026-09-28",
+        "observedDate": "2026-12-07",
         "confidence": "source-derived"
       },
       "official_display_name": null,
@@ -2138,7 +2257,7 @@
         "sources": [
           "fortnite-api.com/v1/playlists"
         ],
-        "observedDate": "2026-09-28",
+        "observedDate": "2026-12-07",
         "confidence": "source-derived"
       },
       "official_display_name": null,
@@ -2161,18 +2280,6 @@
       "community_name": "Blitz Royale - Six Stack (Pure Chaos)",
       "official_display_name": null,
       "preserved_display_name": "Reload Zero Build Six-stack"
-    },
-    {
-      "playlist_name": "Playlist_FoxtrotSquad",
-      "community_name": "Squads",
-      "official_display_name": null,
-      "preserved_display_name": "BR Build Squads"
-    },
-    {
-      "playlist_name": "Playlist_FoxtrotSquad_Alt",
-      "community_name": "Foxtrot Squads ALT",
-      "official_display_name": null,
-      "preserved_display_name": "Reload Build Squads"
     },
     {
       "playlist_name": "Playlist_Habanero_DashBerry_Duos",
@@ -2607,12 +2714,6 @@
       "preserved_display_name": "Reload Build Squads"
     },
     {
-      "playlist_name": "Playlist_LightBunny_Duo",
-      "community_name": "Duos",
-      "official_display_name": null,
-      "preserved_display_name": "BR Build Duos"
-    },
-    {
       "playlist_name": "Playlist_MatchMistDuo",
       "community_name": "Reload - Duo",
       "official_display_name": null,
@@ -2649,12 +2750,6 @@
       "preserved_display_name": "Reload Build - Squads"
     },
     {
-      "playlist_name": "Playlist_MiniBread",
-      "community_name": "Duos",
-      "official_display_name": null,
-      "preserved_display_name": "BR Build Duos"
-    },
-    {
       "playlist_name": "Playlist_NoBuildBR_CoffeeMuffin_Habanero_Duo",
       "community_name": "Zero Build - Duos",
       "official_display_name": null,
@@ -2689,7 +2784,7 @@
         "sources": [
           "fortnite-api.com/v1/playlists"
         ],
-        "observedDate": "2026-09-28",
+        "observedDate": "2026-12-07",
         "confidence": "source-derived"
       },
       "official_display_name": null,
@@ -2894,10 +2989,40 @@
       "preserved_display_name": "Reload Build Squads"
     },
     {
+      "playlist_name": "Playlist_Showdown_BlastBerryNoBuildDuos_CTS",
+      "community_name": "Reload - Zero Build Duo",
+      "official_display_name": null,
+      "preserved_display_name": "Reload Zero Build Duos Ranked"
+    },
+    {
+      "playlist_name": "Playlist_Showdown_DashBerryNoBuildDuos_CTS",
+      "community_name": "Reload - Zero Build Duo",
+      "official_display_name": null,
+      "preserved_display_name": "Reload Zero Build Duos Ranked"
+    },
+    {
+      "playlist_name": "Playlist_Showdown_PiperBootNoBuildDuos_CTS",
+      "community_name": "Reload - Zero Build Duo",
+      "official_display_name": null,
+      "preserved_display_name": "Reload Zero Build Duos Ranked"
+    },
+    {
       "playlist_name": "Playlist_Showdown_RE_BlastBerry_Duos",
       "community_name": "Reload - Duo",
       "official_display_name": null,
       "preserved_display_name": "Reload Build Duos Ranked"
+    },
+    {
+      "playlist_name": "Playlist_Showdown_RE_BlastBerryNoBuildSolo_CTS",
+      "community_name": "Reload - Zero Build Solo",
+      "official_display_name": null,
+      "preserved_display_name": "Reload Zero Build Solo Ranked"
+    },
+    {
+      "playlist_name": "Playlist_Showdown_RE_BlastBerrySolo_CTS",
+      "community_name": "Reload - Solo",
+      "official_display_name": null,
+      "preserved_display_name": "Reload Build Solo Ranked"
     },
     {
       "playlist_name": "Playlist_Showdown_RE_CTS_DashBerry_Duos",
@@ -2954,6 +3079,18 @@
       "preserved_display_name": "Reload Build Duos Ranked"
     },
     {
+      "playlist_name": "Playlist_Showdown_RE_DashBerryNoBuildSolo_CTS",
+      "community_name": "Reload - Zero Build Solo",
+      "official_display_name": null,
+      "preserved_display_name": "Reload Zero Build Solo Ranked"
+    },
+    {
+      "playlist_name": "Playlist_Showdown_RE_DashBerrySolo_CTS",
+      "community_name": "Reload - Solo",
+      "official_display_name": null,
+      "preserved_display_name": "Reload Build Solo Ranked"
+    },
+    {
       "playlist_name": "Playlist_Showdown_RE_ForbiddenFruitNoBuildSolo",
       "community_name": "Blitz Royale - Solo Showdown NoBuild",
       "official_display_name": null,
@@ -2984,10 +3121,100 @@
       "preserved_display_name": "Reload Build Solo Ranked"
     },
     {
+      "playlist_name": "Playlist_Showdown_RE_MatchMistNoBuildSolo_CTS",
+      "community_name": "Reload - Zero Build Solo",
+      "official_display_name": null,
+      "preserved_display_name": "Reload Zero Build Solo Ranked"
+    },
+    {
+      "playlist_name": "Playlist_Showdown_RE_MatchMistSolo_CTS",
+      "community_name": "Reload - Solo",
+      "official_display_name": null,
+      "preserved_display_name": "Reload Build Solo Ranked"
+    },
+    {
+      "playlist_name": "Playlist_Showdown_RE_PiperBootNoBuildSolo_CTS",
+      "community_name": "Reload - Zero Build Solo",
+      "official_display_name": null,
+      "preserved_display_name": "Reload Zero Build Solo Ranked"
+    },
+    {
+      "playlist_name": "Playlist_Showdown_RE_PiperBootSolo_CTS",
+      "community_name": "Reload - Solo",
+      "official_display_name": null,
+      "preserved_display_name": "Reload Build Solo Ranked"
+    },
+    {
+      "playlist_name": "Playlist_Showdown_RE_PunchBerryNoBuildDuo_CTS",
+      "community_name": "Reload - Zero Build Duo",
+      "official_display_name": null,
+      "preserved_display_name": "Reload Zero Build Duos Ranked"
+    },
+    {
+      "playlist_name": "Playlist_Showdown_RE_PunchBerryNoBuildSolo_CTS",
+      "community_name": "Reload - Zero Build Solo",
+      "official_display_name": null,
+      "preserved_display_name": "Reload Zero Build Solo Ranked"
+    },
+    {
+      "playlist_name": "Playlist_Showdown_RE_PunchBerrySolo_CTS",
+      "community_name": "Reload - Solo",
+      "official_display_name": null,
+      "preserved_display_name": "Reload Build Solo Ranked"
+    },
+    {
+      "playlist_name": "Playlist_Showdown_RE_RopeSmileNoBuildDuo_CTS",
+      "community_name": "Reload - Zero Build Duo",
+      "official_display_name": null,
+      "preserved_display_name": "Reload Zero Build Duos Ranked"
+    },
+    {
+      "playlist_name": "Playlist_Showdown_RE_RopeSmileNoBuildSolo_CTS",
+      "community_name": "Reload - Zero Build Solo",
+      "official_display_name": null,
+      "preserved_display_name": "Reload Zero Build Solo Ranked"
+    },
+    {
       "playlist_name": "Playlist_Showdown_RE_RopeSmileSolo_CTS",
       "community_name": "Reload - Solo",
       "official_display_name": null,
       "preserved_display_name": "Reload Build Solo Ranked"
+    },
+    {
+      "playlist_name": "Playlist_Showdown_RE_SourSpawnNoBuildSolo_CTS",
+      "community_name": "Reload - Zero Build Solo",
+      "official_display_name": null,
+      "preserved_display_name": "Reload Zero Build Solo Ranked"
+    },
+    {
+      "playlist_name": "Playlist_Showdown_RE_SourSpawnSolo_CTS",
+      "community_name": "Reload - Solo",
+      "official_display_name": null,
+      "preserved_display_name": "Reload Build Solo Ranked"
+    },
+    {
+      "playlist_name": "Playlist_Showdown_RE_TimberStakeNoBuildSolo_CTS",
+      "community_name": "Reload - Zero Build Solo",
+      "official_display_name": null,
+      "preserved_display_name": "Reload Zero Build Solo Ranked"
+    },
+    {
+      "playlist_name": "Playlist_Showdown_RE_TimberStakeSolo_CTS",
+      "community_name": "Reload - Solo",
+      "official_display_name": null,
+      "preserved_display_name": "Reload Build Solo Ranked"
+    },
+    {
+      "playlist_name": "Playlist_Showdown_SourSpawnNoBuildDuos_CTS",
+      "community_name": "Reload - Zero Build Duo",
+      "official_display_name": null,
+      "preserved_display_name": "Reload Zero Build Duos Ranked"
+    },
+    {
+      "playlist_name": "Playlist_Showdown_TimberStakeNoBuildDuo_CTS",
+      "community_name": "Reload - Zero Build Duo",
+      "official_display_name": null,
+      "preserved_display_name": "Reload Zero Build Duos Ranked"
     },
     {
       "playlist_name": "Playlist_ShowdownTournament_BlastBerryDuo_CR",
@@ -4558,7 +4785,12 @@
       "Playlist_RusticPepperNoBuildSquad",
       "Playlist_RusticPepperSolo",
       "Playlist_RusticPepperSquad",
+      "Playlist_Showdown_BlastBerryNoBuildDuos_CTS",
+      "Playlist_Showdown_DashBerryNoBuildDuos_CTS",
+      "Playlist_Showdown_PiperBootNoBuildDuos_CTS",
       "Playlist_Showdown_RE_BlastBerry_Duos",
+      "Playlist_Showdown_RE_BlastBerryNoBuildSolo_CTS",
+      "Playlist_Showdown_RE_BlastBerrySolo_CTS",
       "Playlist_Showdown_RE_CTS_DashBerry_Duos",
       "Playlist_Showdown_RE_CTS_DashBerryNoBuildSolo_MES",
       "Playlist_Showdown_RE_CTS_MatchMist_Duos",
@@ -4568,12 +4800,29 @@
       "Playlist_Showdown_RE_CTS_SourSpawn_Duos",
       "Playlist_Showdown_RE_CTS_SunflowerDuos",
       "Playlist_Showdown_RE_CTS_TimberStake_Duos",
+      "Playlist_Showdown_RE_DashBerryNoBuildSolo_CTS",
+      "Playlist_Showdown_RE_DashBerrySolo_CTS",
       "Playlist_Showdown_RE_ForbiddenFruitNoBuildSolo",
       "Playlist_Showdown_RE_JumpBearDuos_CTS",
       "Playlist_Showdown_RE_JumpBearNoBuildDuos_CTS",
       "Playlist_Showdown_RE_JumpBearNoBuildSolo_CTS",
       "Playlist_Showdown_RE_JumpBearSolo_CTS",
+      "Playlist_Showdown_RE_MatchMistNoBuildSolo_CTS",
+      "Playlist_Showdown_RE_MatchMistSolo_CTS",
+      "Playlist_Showdown_RE_PiperBootNoBuildSolo_CTS",
+      "Playlist_Showdown_RE_PiperBootSolo_CTS",
+      "Playlist_Showdown_RE_PunchBerryNoBuildDuo_CTS",
+      "Playlist_Showdown_RE_PunchBerryNoBuildSolo_CTS",
+      "Playlist_Showdown_RE_PunchBerrySolo_CTS",
+      "Playlist_Showdown_RE_RopeSmileNoBuildDuo_CTS",
+      "Playlist_Showdown_RE_RopeSmileNoBuildSolo_CTS",
       "Playlist_Showdown_RE_RopeSmileSolo_CTS",
+      "Playlist_Showdown_RE_SourSpawnNoBuildSolo_CTS",
+      "Playlist_Showdown_RE_SourSpawnSolo_CTS",
+      "Playlist_Showdown_RE_TimberStakeNoBuildSolo_CTS",
+      "Playlist_Showdown_RE_TimberStakeSolo_CTS",
+      "Playlist_Showdown_SourSpawnNoBuildDuos_CTS",
+      "Playlist_Showdown_TimberStakeNoBuildDuo_CTS",
       "Playlist_ShowdownTournament_BlastBerryDuo_CR",
       "Playlist_ShowdownTournament_BlastBerryDuo_Fill",
       "Playlist_ShowdownTournament_BlastBerryDuo_NoFill",
