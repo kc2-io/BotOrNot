@@ -284,6 +284,33 @@ public class MainWindowViewModelFilterTests
         });
     }
 
+    [TestCase("infinite")]
+    [TestCase("Infinites")]
+    [TestCase("∞")]
+    public void Filter_WholeInfiniteKeyword_ExcludesRegularPlayersNamedInfinite(string searchTerm)
+    {
+        var infinite = Row(name: "PlayerOne");
+        infinite.IsInfinite = true;
+        var namedInfinite = Row(name: "InfiniteWolf");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(MainWindowViewModel.MatchesFilter(infinite, searchTerm), Is.True);
+            Assert.That(MainWindowViewModel.MatchesFilter(namedInfinite, searchTerm), Is.False);
+        });
+    }
+
+    [TestCase("inf")]
+    [TestCase("infinit")]
+    [TestCase("InfiniteW")]
+    [TestCase("wolf")]
+    public void Filter_PartialKeywordOrOtherTerms_StillMatchPlayerNames(string searchTerm)
+    {
+        var namedInfinite = Row(name: "InfiniteWolf");
+
+        Assert.That(MainWindowViewModel.MatchesFilter(namedInfinite, searchTerm), Is.True);
+    }
+
     [TestCase("in")]
     [TestCase("ite")]
     [TestCase("finite")]

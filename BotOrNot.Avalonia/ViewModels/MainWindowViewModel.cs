@@ -316,6 +316,11 @@ public class MainWindowViewModel : ReactiveObject
         if (string.IsNullOrWhiteSpace(searchTerm))
             return true;
 
+        // The whole keyword shows Infinites only, so a regular player who merely has
+        // "infinite" in their name does not slip into the result.
+        if (IsInfiniteKeyword(searchTerm))
+            return player.IsInfinite;
+
         return (player.Name?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
                (player.Level?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
                PlatformHelper.GetFriendlyName(player.Platform).Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
@@ -324,18 +329,30 @@ public class MainWindowViewModel : ReactiveObject
                (player.Placement?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
                (player.DeathCause?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
                (player.ElimTime?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
-               (player.IsInfinite && IsInfiniteKeyword(searchTerm));
+               (player.IsInfinite && IsInfiniteKeywordPrefix(searchTerm));
     }
 
     /// <summary>
-    /// Typing "infinite" in the filter box narrows the grids to Infinites. A prefix needs at
-    /// least three letters so short name searches such as "in" do not pull in every Infinite.
+    /// Typing "infinite" (or "infinites", or the \u221E sign) in the filter box narrows the grids
+    /// to Infinites.
     /// </summary>
     private static bool IsInfiniteKeyword(string searchTerm)
     {
         var term = searchTerm.Trim();
         return term == "\u221E" ||
-               (term.Length >= 3 && "infinites".StartsWith(term, StringComparison.OrdinalIgnoreCase));
+               term.Equals("infinite", StringComparison.OrdinalIgnoreCase) ||
+               term.Equals("infinites", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// While the keyword is still being typed, Infinites are added to the ordinary matches
+    /// rather than replacing them, so a name search such as "inf" keeps working. A prefix
+    /// needs at least three letters so short searches such as "in" do not pull in every Infinite.
+    /// </summary>
+    private static bool IsInfiniteKeywordPrefix(string searchTerm)
+    {
+        var term = searchTerm.Trim();
+        return term.Length >= 3 && "infinites".StartsWith(term, StringComparison.OrdinalIgnoreCase);
     }
 
     internal static bool MatchesNpcFilter(PlayerRow player, string? searchTerm)
