@@ -319,6 +319,32 @@ public sealed class SquadProjectionTests
         });
     }
 
+    [Test]
+    public void FromReplay_TeammateFlaggedInAnyRecordIsProjectedAsInfinite()
+    {
+        var flagged = Player("mate-id", "Teammate", 3);
+        flagged.IsInfinite = true;
+        flagged.InfiniteTime = "05:15";
+        var replay = Replay(
+            "Playlist_DefaultTrio",
+            Player("owner-id", "Recorder", 3, isOwner: true),
+            Player("mate-id", "Teammate", 3),
+            flagged,
+            Player("other-id", "Other", 3));
+
+        var teammates = SquadProjection.FromReplay(replay).Teammates.ToDictionary(member => member.StableId);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(teammates["mate-id"].IsInfinite, Is.True);
+            Assert.That(teammates["mate-id"].InfiniteDisplay, Is.EqualTo("∞"));
+            Assert.That(teammates["mate-id"].InfiniteTooltip, Does.Contain("05:15"));
+            Assert.That(teammates["other-id"].IsInfinite, Is.False);
+            Assert.That(teammates["other-id"].InfiniteDisplay, Is.Empty);
+            Assert.That(teammates["other-id"].InfiniteTooltip, Is.Null);
+        });
+    }
+
     private static ReplayData Replay(string playlist, params PlayerRow[] players)
     {
         var owner = players.Single(player => player.IsReplayOwner);

@@ -265,4 +265,33 @@ public class MainWindowViewModelFilterTests
         public Task<ReplayData> LoadReplayAsync(string path, CancellationToken cancellationToken = default)
             => Task.FromResult(_replays.Dequeue());
     }
+
+    [TestCase("infinite")]
+    [TestCase("INFINITES")]
+    [TestCase("inf")]
+    [TestCase(" infinite ")]
+    [TestCase("\u221E")]
+    public void Filter_InfiniteKeyword_MatchesInfinitePlayers(string searchTerm)
+    {
+        var infinite = Row(name: "PlayerOne");
+        infinite.IsInfinite = true;
+        var regular = Row(name: "PlayerTwo");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(MainWindowViewModel.MatchesFilter(infinite, searchTerm), Is.True);
+            Assert.That(MainWindowViewModel.MatchesFilter(regular, searchTerm), Is.False);
+        });
+    }
+
+    [TestCase("in")]
+    [TestCase("ite")]
+    [TestCase("finite")]
+    public void Filter_ShortOrPartialTerms_DoNotPullInEveryInfinite(string searchTerm)
+    {
+        var infinite = Row(name: "PlayerOne");
+        infinite.IsInfinite = true;
+
+        Assert.That(MainWindowViewModel.MatchesFilter(infinite, searchTerm), Is.False);
+    }
 }

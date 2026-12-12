@@ -121,6 +121,21 @@ public class CsvExportServiceTests
     }
 
     [Test]
+    public void GenerateCsv_InfiniteColumnExportsYesOrNo()
+    {
+        var columns = new[] { new CsvColumnDefinition("Infinite", row => row.InfiniteCsvValue) };
+        var rows = new[]
+        {
+            new PlayerRow { IsInfinite = true, InfiniteTime = "05:15" },
+            new PlayerRow()
+        };
+
+        var lines = CsvExportService.GenerateCsv(rows, columns).TrimEnd().Split(Environment.NewLine);
+
+        Assert.That(lines, Is.EqualTo(new[] { "Infinite", "Yes", "No" }));
+    }
+
+    [Test]
     public void GenerateCsv_DeathCauseUsesEachRowDisplayAndDoesNotExposeEvidence()
     {
         var columns = new[] { new CsvColumnDefinition("Death Cause", row => row.DeathCause ?? "") };
