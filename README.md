@@ -10,6 +10,7 @@ A cross-platform desktop application that analyzes Fortnite replay files to iden
 - **Your Eliminations**: See a breakdown of who you eliminated - how many were bots vs real players
 - **Match Metadata**: View game mode, matchmaking region, match duration, and player counts
 - **Platform Breakdown**: See distribution of players across PC, PlayStation, Xbox, Switch, and mobile
+- **Infinites**: In Fortnite Infinite (v44.00+) Battle Royale replays, see which players - including you - were Infinites: winners of a previous match who were dropped into yours
 - **Streamer Overlay**: Show library totals and recent matches in a local browser source with automatic refresh. See the [setup guide](docs/streamer-overlay.md).
 
 ## Screenshot
@@ -55,6 +56,7 @@ The application uses the [FortniteReplayReader](https://github.com/Shiqan/Fortni
 
 - Player IDs and display names
 - Bot status flags
+- Infinite status (Fortnite Infinite, v44.00+)
 - Platform information
 - Elimination events
 - Cosmetic loadouts (pickaxe, glider)

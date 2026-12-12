@@ -210,6 +210,16 @@ public sealed class ReplayService : IReplayService, IReplaySummaryService
                 row.IsReplayOwner = true;
             }
 
+            // Fortnite Infinite (44.00+): the parser latches the flag per player state, and a
+            // player can have several records, so any flagged record marks the row.
+            if (ReflectionUtils.GetBool(pd, "IsInfinite"))
+            {
+                row.IsInfinite = true;
+                var infiniteSeconds = ReflectionUtils.GetDouble(pd, "InfiniteReplayTimeSeconds");
+                if (infiniteSeconds.HasValue && row.InfiniteTime == null)
+                    row.InfiniteTime = FormatElimTime(TimeSpan.FromSeconds(infiniteSeconds.Value), null);
+            }
+
         }
 
         var replayOwners = playersById.Values.Where(player => player.IsReplayOwner).Take(2).ToList();
@@ -472,6 +482,8 @@ public sealed class ReplayService : IReplayService, IReplaySummaryService
                 Pickaxe = victim.Pickaxe,
                 Glider = victim.Glider,
                 SquadSize = victim.SquadSize,
+                IsInfinite = victim.IsInfinite,
+                InfiniteTime = victim.InfiniteTime,
                 CircleNumber = circle.CircleNumber,
                 CircleStatus = circle.Status,
             });

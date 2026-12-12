@@ -200,6 +200,88 @@ public sealed class FortniteReplayBuilderTests
         Assert.That(replay.GameData.KeepPlayingTogetherMatchmakingRegion, Is.EqualTo("NAW"));
     }
 
+    [Test]
+    public void InfiniteFlag_MarksThePlayerOnThatStateChannelAndLatches()
+    {
+        var builder = new FortniteReplayBuilder();
+        builder.UpdatePlayerState(7, Player(1, "infinite"));
+        builder.UpdatePlayerState(8, Player(2, "regular"));
+        builder.UpdateInfiniteState(8, new InfinitePlayerStateComponent { bIsChampion = false }, 10f);
+        builder.UpdateInfiniteState(7, new InfinitePlayerStateComponent { bIsChampion = true }, 315.5f);
+        builder.UpdateInfiniteState(7, new InfinitePlayerStateComponent { bIsChampion = false }, 900f);
+        builder.UpdateInfiniteState(7, new InfinitePlayerStateComponent { bIsChampion = true }, 950f);
+
+        var players = builder.Build(new FortniteReplay()).PlayerData.ToDictionary(player => player.PlayerId!);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(players["infinite"].IsInfinite, Is.True,
+                "A player who was an Infinite at any point of the replay stays marked.");
+            Assert.That(players["infinite"].InfiniteReplayTimeSeconds, Is.EqualTo(315.5f),
+                "The first observation is the arrival time.");
+            Assert.That(players["regular"].IsInfinite, Is.False);
+            Assert.That(players["regular"].InfiniteReplayTimeSeconds, Is.Null);
+        });
+    }
+
+    [Test]
+    public void InfiniteFlagBeforePlayerState_IsAppliedWhenThePlayerArrives()
+    {
+        var builder = new FortniteReplayBuilder();
+        builder.UpdateInfiniteState(7, new InfinitePlayerStateComponent { bIsChampion = true }, 42f);
+        builder.UpdateInfiniteState(9, new InfinitePlayerStateComponent(), 43f);
+        builder.UpdatePlayerState(7, Player(1, "infinite"));
+        builder.UpdatePlayerState(9, Player(2, "regular"));
+
+        var players = builder.Build(new FortniteReplay()).PlayerData.ToDictionary(player => player.PlayerId!);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(players["infinite"].IsInfinite, Is.True);
+            Assert.That(players["infinite"].InfiniteReplayTimeSeconds, Is.EqualTo(42f));
+            Assert.That(players["regular"].IsInfinite, Is.False,
+                "A component update without the flag carries no Infinite evidence.");
+        });
+    }
+
+    [Test]
+    public void InfiniteFlag_ChannelReuseDoesNotTagTheNewOccupant()
+    {
+        var builder = new FortniteReplayBuilder();
+        builder.AddActorChannel(7, 101);
+        builder.UpdatePlayerState(7, Player(1, "infinite"));
+        builder.UpdateInfiniteState(7, new InfinitePlayerStateComponent { bIsChampion = true }, 5f);
+        builder.RemoveChannel(7);
+
+        // A flag that never met a player must not leak to whoever reuses the channel.
+        builder.UpdateInfiniteState(8, new InfinitePlayerStateComponent { bIsChampion = true }, 6f);
+        builder.RemoveChannel(8);
+        builder.AddActorChannel(7, 202);
+        builder.UpdatePlayerState(7, Player(2, "reused-seven"));
+        builder.AddActorChannel(8, 303);
+        builder.UpdatePlayerState(8, Player(3, "reused-eight"));
+
+        var players = builder.Build(new FortniteReplay()).PlayerData.ToDictionary(player => player.PlayerId!);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(players["infinite"].IsInfinite, Is.True, "The departed Infinite keeps its history.");
+            Assert.That(players["reused-seven"].IsInfinite, Is.False);
+            Assert.That(players["reused-eight"].IsInfinite, Is.False);
+        });
+    }
+
+    [Test]
+    public void InfiniteFlag_IsIgnoredForSpectatorOnlyStates()
+    {
+        var builder = new FortniteReplayBuilder();
+        builder.UpdatePlayerState(7, new FortPlayerState { PlayerID = 1, UniqueId = "spectator", bOnlySpectator = true });
+        builder.UpdateInfiniteState(7, new InfinitePlayerStateComponent { bIsChampion = true }, 5f);
+        builder.UpdatePlayerState(7, Player(1, "spectator"));
+
+        Assert.That(builder.Build(new FortniteReplay()).PlayerData, Is.Empty);
+    }
+
     private static GameState GameStateWithRecorder(uint actorId) => new()
     {
         RecorderPlayerState = new ActorGuid { Value = actorId }

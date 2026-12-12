@@ -55,6 +55,8 @@ public class MainWindowViewModel : ReactiveObject
     private string? _squadStatusText;
     private bool _hasSquadSection;
     private bool _hasSquadMembers;
+    private bool _ownerIsInfinite;
+    private string? _ownerInfiniteTooltip;
 
     public MainWindowViewModel(
         Action? onBack = null,
@@ -111,6 +113,19 @@ public class MainWindowViewModel : ReactiveObject
     }
 
     public ObservableCollection<PlayerRow> Npcs => _filteredNpcs;
+
+    /// <summary>True when the replay recorder was flagged as an Infinite in this match.</summary>
+    public bool OwnerIsInfinite
+    {
+        get => _ownerIsInfinite;
+        private set => this.RaiseAndSetIfChanged(ref _ownerIsInfinite, value);
+    }
+
+    public string? OwnerInfiniteTooltip
+    {
+        get => _ownerInfiniteTooltip;
+        private set => this.RaiseAndSetIfChanged(ref _ownerInfiniteTooltip, value);
+    }
 
     public string OwnerKillsHeader
     {
@@ -301,6 +316,11 @@ public class MainWindowViewModel : ReactiveObject
         if (string.IsNullOrWhiteSpace(searchTerm))
             return true;
 
+        // The whole keyword shows Infinites only, so a regular player who merely has
+        // "infinite" in their name does not slip into the result.
+        if (IsInfiniteKeyword(searchTerm))
+            return player.IsInfinite;
+
         return (player.Name?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
                (player.Level?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
                PlatformHelper.GetFriendlyName(player.Platform).Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
@@ -308,7 +328,31 @@ public class MainWindowViewModel : ReactiveObject
                (player.TeamIndex?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
                (player.Placement?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
                (player.DeathCause?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
-               (player.ElimTime?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false);
+               (player.ElimTime?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
+               (player.IsInfinite && IsInfiniteKeywordPrefix(searchTerm));
+    }
+
+    /// <summary>
+    /// Typing "infinite" (or "infinites", or the \u221E sign) in the filter box narrows the grids
+    /// to Infinites.
+    /// </summary>
+    private static bool IsInfiniteKeyword(string searchTerm)
+    {
+        var term = searchTerm.Trim();
+        return term == "\u221E" ||
+               term.Equals("infinite", StringComparison.OrdinalIgnoreCase) ||
+               term.Equals("infinites", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// While the keyword is still being typed, Infinites are added to the ordinary matches
+    /// rather than replacing them, so a name search such as "inf" keeps working. A prefix
+    /// needs at least three letters so short searches such as "in" do not pull in every Infinite.
+    /// </summary>
+    private static bool IsInfiniteKeywordPrefix(string searchTerm)
+    {
+        var term = searchTerm.Trim();
+        return term.Length >= 3 && "infinites".StartsWith(term, StringComparison.OrdinalIgnoreCase);
     }
 
     internal static bool MatchesNpcFilter(PlayerRow player, string? searchTerm)
@@ -386,13 +430,20 @@ public class MainWindowViewModel : ReactiveObject
                 .Select(g => $"{g.Count()} {g.Key}")
                 .ToList();
             var platformBreakdown = platformGroups.Count > 0 ? " | " + string.Join(", ", platformGroups) : "";
-            var playersSeenHeader = $"Players Seen ({totalPlayers}) - {humanPlayers} Players, {botPlayers} Bots{platformBreakdown}";
+            var infinitePlayers = allPlayers.Count(p => p.IsInfinite);
+            var infiniteBreakdown = infinitePlayers > 0
+                ? $", {infinitePlayers} Infinite{(infinitePlayers != 1 ? "s" : "")}"
+                : "";
+            var playersSeenHeader = $"Players Seen ({totalPlayers}) - {humanPlayers} Players, {botPlayers} Bots{infiniteBreakdown}{platformBreakdown}";
             var npcsSeenHeader = $"NPCs Seen ({allNpcs.Count})";
 
             var ownerPlayer = data.Players.FirstOrDefault(p =>
                 !string.IsNullOrEmpty(data.OwnerName) &&
                 p.Name?.Equals(data.OwnerName, StringComparison.OrdinalIgnoreCase) == true);
             var ownerPlacement = ownerPlayer?.Placement;
+            // Ownership comes from the parser's authoritative flag; every record sharing the
+            // owner's identity is merged into one row, so one flagged row is sufficient.
+            var ownerInfiniteRow = data.Players.FirstOrDefault(p => p.IsReplayOwner && p.IsInfinite);
             var eliminatorName = ownerPlacement is not null and not "1" && data.OwnerEliminatedBy != null
                 ? data.OwnerEliminatedBy
                 : null;
@@ -410,6 +461,8 @@ public class MainWindowViewModel : ReactiveObject
             PlayersSeenHeader = playersSeenHeader;
             NpcsSeenHeader = npcsSeenHeader;
             EliminatorName = eliminatorName;
+            OwnerIsInfinite = ownerInfiniteRow != null;
+            OwnerInfiniteTooltip = ownerInfiniteRow?.InfiniteTooltip;
             WindowTitle = $"{BaseTitle} - {data.Metadata.FileName}";
             GameMode = data.Metadata.GameMode;
             PlaylistName = data.Metadata.Playlist;
@@ -499,6 +552,8 @@ public class MainWindowViewModel : ReactiveObject
         DurationText = null;
         ElimsSummary = null;
         EliminatorName = null;
+        OwnerIsInfinite = false;
+        OwnerInfiniteTooltip = null;
         EliminationCoverageNotice = null;
         SquadStatusText = null;
         HasSquadSection = false;

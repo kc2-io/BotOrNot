@@ -21,6 +21,10 @@ public sealed class SquadMemberSummary
     public int? Placement { get; init; }
     public int? ObservedSquadSize { get; init; }
     public bool? IsBot { get; init; }
+    /// <summary>True when any record for this teammate was flagged as an Infinite.</summary>
+    public bool IsInfinite { get; init; }
+    public string? InfiniteTooltip { get; init; }
+    public string InfiniteDisplay => IsInfinite ? "∞" : "";
     public bool CanOpenFortniteTracker => IsBot is not true && !string.IsNullOrWhiteSpace(Name);
 }
 
@@ -165,8 +169,11 @@ public sealed class SquadProjection
         IGrouping<string, PlayerRow> group,
         int? observedTeamSize)
     {
+        var infiniteRecord = group.FirstOrDefault(player => player.IsInfinite);
         return new SquadMemberSummary
         {
+            IsInfinite = infiniteRecord != null,
+            InfiniteTooltip = infiniteRecord?.InfiniteTooltip,
             StableId = group.Key,
             Name = SelectDisplayName(group.Select(player => player.Name)),
             Kills = SelectUniqueInt(group.Select(player => player.Kills)),

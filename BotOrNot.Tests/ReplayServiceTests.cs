@@ -210,6 +210,65 @@ public class ReplayServiceTests
             "Each credited event should retain its own event time, including repeated Reload lives.");
     }
 
+    [TestCase("UnsavedReplay-2026.01.31-15.34.27.replay")]
+    [TestCase("UnsavedReplay-2026.06.10-06.22.43.replay")]
+    [TestCase("Reload_PunchBerryDuo_Owner_Elim_5_Team_Elim_1_Place_1.replay")]
+    public async Task ReplaysBeforeFortniteInfinite_FlagNoInfinites(string replayFileName)
+    {
+        var replayPath = Path.Combine(TestContext.CurrentContext.TestDirectory, "TestData", replayFileName);
+
+        var result = await new ReplayService().LoadReplayAsync(replayPath);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Players.Where(player => player.IsInfinite), Is.Empty);
+            Assert.That(result.OwnerEliminations.Where(player => player.IsInfinite), Is.Empty);
+        });
+    }
+
+    /// <summary>
+    /// Fortnite Infinite (44.00+) drops previous winners into a match in progress. No 44.00
+    /// recording is committed, so this runs against a private Battle Royale replay in which at
+    /// least one Infinite arrived. Optionally set BOTORNOT_INFINITE_NAMES to a semicolon-separated
+    /// list of the exact display names expected to be flagged.
+    /// </summary>
+    [Test]
+    public async Task InfiniteReplay_FlagsPlayersWhoArrivedAsInfinites()
+    {
+        var replayPath = Environment.GetEnvironmentVariable("BOTORNOT_INFINITE_REPLAY");
+        if (string.IsNullOrWhiteSpace(replayPath) || !File.Exists(replayPath))
+            Assert.Ignore("Set BOTORNOT_INFINITE_REPLAY to a Fortnite 44.00+ Battle Royale replay with Infinites.");
+
+        var result = await new ReplayService().LoadReplayAsync(replayPath);
+        var infinites = result.Players.Where(player => player.IsInfinite).ToList();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(infinites, Is.Not.Empty);
+            Assert.That(infinites, Is.All.Matches<BotOrNot.Core.Models.PlayerRow>(player => !player.IsNpc && !player.IsBot),
+                "Only real players can carry a win into the next match.");
+            Assert.That(infinites.Select(player => player.InfiniteTime), Is.All.Match(@"^\d{2,}:\d{2}$"),
+                "Each Infinite records when the replay first flagged it.");
+            Assert.That(infinites.Count, Is.LessThan(result.Players.Count(player => !player.IsNpc)),
+                "The flag marks arriving winners, not the whole lobby.");
+        });
+
+        var expectedNames = Environment.GetEnvironmentVariable("BOTORNOT_INFINITE_NAMES");
+        if (!string.IsNullOrWhiteSpace(expectedNames))
+        {
+            Assert.That(
+                infinites.Select(player => player.Name),
+                Is.EquivalentTo(expectedNames.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)));
+        }
+
+        foreach (var elimination in result.OwnerEliminations)
+        {
+            var victim = result.Players.Single(player => player.Id == elimination.Id);
+            Assert.That(elimination.IsInfinite, Is.EqualTo(victim.IsInfinite),
+                "Owner elimination rows carry the victim's Infinite flag.");
+        }
+    }
+
     [Test]
     public async Task Issue57SecondAttachment_ExplicitDbnoRecoveryInvalidatesStaleOwnerKnock()
     {

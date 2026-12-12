@@ -37,6 +37,28 @@ public sealed class PlayerRow
     /// <summary>True when the replay recorder is credited with eliminating this row.</summary>
     public bool KilledByOwner { get; set; }
 
+    /// <summary>
+    /// True when the replay flagged this player as an Infinite (Fortnite Infinite, 44.00+): a
+    /// previous match's winner who was dropped into this match. The flag latches for the whole
+    /// replay, so a player whose run ended here is still shown as having been an Infinite.
+    /// </summary>
+    public bool IsInfinite { get; set; }
+    /// <summary>Recording time (mm:ss) at which the Infinite flag was first observed, if known.</summary>
+    public string? InfiniteTime { get; set; }
+
+    [JsonIgnore]
+    public string InfiniteDisplay => IsInfinite ? "∞" : "";
+
+    [JsonIgnore]
+    public string? InfiniteTooltip => !IsInfinite
+        ? null
+        : string.IsNullOrEmpty(InfiniteTime)
+            ? "Infinite: won a previous match and was dropped into this one."
+            : $"Infinite: won a previous match and was dropped into this one. Flagged {InfiniteTime} into the recording.";
+
+    [JsonIgnore]
+    public string InfiniteCsvValue => IsInfinite ? "Yes" : "No";
+
     public int? CircleNumber { get; set; }
     public StormCircleStatus CircleStatus { get; set; }
 

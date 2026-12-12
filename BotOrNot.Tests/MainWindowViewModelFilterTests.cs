@@ -265,4 +265,60 @@ public class MainWindowViewModelFilterTests
         public Task<ReplayData> LoadReplayAsync(string path, CancellationToken cancellationToken = default)
             => Task.FromResult(_replays.Dequeue());
     }
+
+    [TestCase("infinite")]
+    [TestCase("INFINITES")]
+    [TestCase("inf")]
+    [TestCase(" infinite ")]
+    [TestCase("\u221E")]
+    public void Filter_InfiniteKeyword_MatchesInfinitePlayers(string searchTerm)
+    {
+        var infinite = Row(name: "PlayerOne");
+        infinite.IsInfinite = true;
+        var regular = Row(name: "PlayerTwo");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(MainWindowViewModel.MatchesFilter(infinite, searchTerm), Is.True);
+            Assert.That(MainWindowViewModel.MatchesFilter(regular, searchTerm), Is.False);
+        });
+    }
+
+    [TestCase("infinite")]
+    [TestCase("Infinites")]
+    [TestCase("∞")]
+    public void Filter_WholeInfiniteKeyword_ExcludesRegularPlayersNamedInfinite(string searchTerm)
+    {
+        var infinite = Row(name: "PlayerOne");
+        infinite.IsInfinite = true;
+        var namedInfinite = Row(name: "InfiniteWolf");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(MainWindowViewModel.MatchesFilter(infinite, searchTerm), Is.True);
+            Assert.That(MainWindowViewModel.MatchesFilter(namedInfinite, searchTerm), Is.False);
+        });
+    }
+
+    [TestCase("inf")]
+    [TestCase("infinit")]
+    [TestCase("InfiniteW")]
+    [TestCase("wolf")]
+    public void Filter_PartialKeywordOrOtherTerms_StillMatchPlayerNames(string searchTerm)
+    {
+        var namedInfinite = Row(name: "InfiniteWolf");
+
+        Assert.That(MainWindowViewModel.MatchesFilter(namedInfinite, searchTerm), Is.True);
+    }
+
+    [TestCase("in")]
+    [TestCase("ite")]
+    [TestCase("finite")]
+    public void Filter_ShortOrPartialTerms_DoNotPullInEveryInfinite(string searchTerm)
+    {
+        var infinite = Row(name: "PlayerOne");
+        infinite.IsInfinite = true;
+
+        Assert.That(MainWindowViewModel.MatchesFilter(infinite, searchTerm), Is.False);
+    }
 }

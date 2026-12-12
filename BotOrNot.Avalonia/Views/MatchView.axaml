@@ -105,6 +105,14 @@
                     <TextBlock Text="{Binding PlacementText}" FontSize="13" FontWeight="Bold" VerticalAlignment="Center" />
                 </Border>
 
+                <!-- Owner was an Infinite (conditional) -->
+                <Border Background="{DynamicResource PillBackground}" CornerRadius="4" Padding="8,3" Margin="0,2,6,2"
+                        IsVisible="{Binding OwnerIsInfinite}"
+                        ToolTip.Tip="{Binding OwnerInfiniteTooltip}">
+                    <TextBlock Text="&#x221E; Infinite" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"
+                               Foreground="{DynamicResource InfiniteBadgeForeground}" />
+                </Border>
+
                 <!-- Duration -->
                 <Border Background="{DynamicResource PillBackground}" CornerRadius="4" Padding="8,3" Margin="0,2,6,2">
                     <TextBlock Text="{Binding DurationText}" FontSize="12" VerticalAlignment="Center" />
@@ -215,9 +223,22 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="Infinite" Width="84" CanUserSort="True">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="models:PlayerRow">
+                            <TextBlock Text="{Binding InfiniteDisplay}"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource InfiniteBadgeForeground}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       ToolTip.Tip="{Binding InfiniteTooltip}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
                 <DataGridTextColumn Header="Platform" Binding="{Binding Platform, Converter={StaticResource PlatformNameConverter}}" Width="130" />
                 <DataGridTextColumn Header="Kills" Binding="{Binding Kills, Converter={StaticResource UnknownToDashConverter}}" Width="91" />
-                <DataGridTextColumn Header="Squad" Binding="{Binding TeamIndex, Converter={StaticResource SquadDisplayConverter}}" Width="100" />
+                <DataGridTextColumn Header="Squad" Binding="{Binding TeamIndex, Converter={StaticResource SquadDisplayConverter}}" Width="116" />
                 <DataGridTextColumn Header="Squad Size" Binding="{Binding SquadSize}" Width="90" />
                 <DataGridTextColumn Header="Place" Binding="{Binding Placement, Converter={StaticResource UnknownToDashConverter}}" Width="90" />
                 <DataGridTemplateColumn Header="Death Cause" Width="156" CanUserSort="True">
@@ -303,6 +324,19 @@
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
                 <DataGridTextColumn Header="Level" Binding="{Binding Level}" Width="80" />
+                <DataGridTemplateColumn Header="Infinite" Width="84" CanUserSort="True">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="services:SquadMemberSummary">
+                            <TextBlock Text="{Binding InfiniteDisplay}"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource InfiniteBadgeForeground}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       ToolTip.Tip="{Binding InfiniteTooltip}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
                 <DataGridTextColumn Header="Platform" Binding="{Binding Platform, Converter={StaticResource PlatformNameConverter}}" Width="120" />
                 <DataGridTextColumn Header="Kills" Binding="{Binding Kills}" Width="75" />
                 <DataGridTextColumn Header="Place" Binding="{Binding Placement}" Width="75" />
@@ -373,9 +407,22 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="Infinite" Width="84" CanUserSort="True">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="models:PlayerRow">
+                            <TextBlock Text="{Binding InfiniteDisplay}"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource InfiniteBadgeForeground}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       ToolTip.Tip="{Binding InfiniteTooltip}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
                 <DataGridTextColumn Header="Platform" Binding="{Binding Platform, Converter={StaticResource PlatformNameConverter}}" Width="130" />
                 <DataGridTextColumn Header="Kills" Binding="{Binding Kills, Converter={StaticResource UnknownToDashConverter}}" Width="91" />
-                <DataGridTextColumn Header="Squad" Binding="{Binding TeamIndex, Converter={StaticResource SquadDisplayConverter}}" Width="100" />
+                <DataGridTextColumn Header="Squad" Binding="{Binding TeamIndex, Converter={StaticResource SquadDisplayConverter}}" Width="116" />
                 <DataGridTextColumn Header="Squad Size" Binding="{Binding SquadSize}" Width="90" />
                 <DataGridTextColumn Header="Place" Binding="{Binding Placement, Converter={StaticResource UnknownToDashConverter}}" Width="90" />
                 <DataGridTemplateColumn Header="Death Cause" Width="156" CanUserSort="True">

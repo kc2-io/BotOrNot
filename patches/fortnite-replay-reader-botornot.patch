@@ -1,5 +1,5 @@
 diff --git a/src/FortniteReplayReader/FortniteReplayBuilder.cs b/src/FortniteReplayReader/FortniteReplayBuilder.cs
-index ac80328..3d609e3 100644
+index ac80328..bbf9cfe 100644
 --- a/src/FortniteReplayReader/FortniteReplayBuilder.cs
 +++ b/src/FortniteReplayReader/FortniteReplayBuilder.cs
 @@ -1,4 +1,4 @@
@@ -8,16 +8,22 @@ index ac80328..3d609e3 100644
  using System.Diagnostics.CodeAnalysis;
  using System.Linq;
  using FortniteReplayReader.Models;
-@@ -27,6 +27,8 @@ public class FortniteReplayBuilder
+@@ -26,7 +26,14 @@ public class FortniteReplayBuilder
+     private readonly Dictionary<uint, List<QueuedPlayerPawn>> _queuedPlayerPawns = new();
  
      private readonly HashSet<uint> _onlySpectatingPlayers = new();
++
++    /// <summary>
++    /// Infinite flags received on a player-state channel before its player exists.
++    /// </summary>
++    private readonly Dictionary<uint, float?> _pendingInfiniteChannels = new();
      private readonly Dictionary<uint, PlayerData> _players = new();
 +    private readonly List<PlayerData> _retiredPlayers = new();
 +    private PlayerData? _replayOwner;
      private readonly Dictionary<int?, TeamData> _teams = new();
      private readonly Dictionary<uint, Llama> _llamas = new();
      private readonly Dictionary<int, RebootVan> _rebootVans = new();
-@@ -36,19 +38,58 @@ public class FortniteReplayBuilder
+@@ -36,19 +43,60 @@ public class FortniteReplayBuilder
      private readonly Dictionary<uint, WeaponData> _weapons = new();
      private readonly Dictionary<uint, WeaponData> _unknownWeapons = new();
  
@@ -33,6 +39,7 @@ index ac80328..3d609e3 100644
 +        if (_channelToActor.TryGetValue(channelIndex, out var previousActor) && previousActor != guid)
 +        {
 +            _safeZoneStates.Remove(channelIndex);
++            _pendingInfiniteChannels.Remove(channelIndex);
 +            if (_actorToChannel.TryGetValue(previousActor, out var previousActorChannel) &&
 +                previousActorChannel == channelIndex)
 +            {
@@ -65,6 +72,7 @@ index ac80328..3d609e3 100644
 +            _retiredPlayers.Add(playerData);
 +        }
 +        _onlySpectatingPlayers.Remove(channelIndex);
++        _pendingInfiniteChannels.Remove(channelIndex);
 +        _safeZoneStates.Remove(channelIndex);
 +
 +        if (_channelToActor.Remove(channelIndex, out var actorId) &&
@@ -76,7 +84,7 @@ index ac80328..3d609e3 100644
      }
  
      /// <summary>
-@@ -58,12 +99,13 @@ public class FortniteReplayBuilder
+@@ -58,12 +106,13 @@ public class FortniteReplayBuilder
      /// <returns>FortniteReplay</returns>
      public FortniteReplay Build(FortniteReplay replay)
      {
@@ -91,7 +99,7 @@ index ac80328..3d609e3 100644
          return replay;
      }
  
-@@ -119,6 +161,9 @@ public class FortniteReplayBuilder
+@@ -119,6 +168,9 @@ public class FortniteReplayBuilder
          GameData.MaxPlayers ??= state.TeamCount;
          GameData.TeamSize ??= state.TeamSize;
          GameData.TeamSize ??= state.ActiveTeamNums?.Length;
@@ -101,7 +109,7 @@ index ac80328..3d609e3 100644
          GameData.TotalBots = state.PlayerBotsLeft > GameData.TotalBots ? state.PlayerBotsLeft : GameData.TotalBots;
  
          GameData.TotalPlayerStructures ??= state.TotalPlayerStructures;
-@@ -141,6 +184,7 @@ public class FortniteReplayBuilder
+@@ -141,6 +193,7 @@ public class FortniteReplayBuilder
          GameData.WinningPlayerIds ??= state.WinningPlayerList;
          GameData.WinningTeam ??= state.WinningTeam;
          GameData.RecorderId ??= state.RecorderPlayerState?.Value;
@@ -109,7 +117,7 @@ index ac80328..3d609e3 100644
      }
  
      public void UpdatePrivateName(uint channelIndex, PlayerNameData playerNameData)
-@@ -157,7 +201,7 @@ public class FortniteReplayBuilder
+@@ -157,7 +210,7 @@ public class FortniteReplayBuilder
  
      public void UpdateTeamData()
      {
@@ -118,7 +126,7 @@ index ac80328..3d609e3 100644
          {
              if (playerData?.TeamIndex == null)
              {
-@@ -190,7 +234,7 @@ public class FortniteReplayBuilder
+@@ -190,7 +243,7 @@ public class FortniteReplayBuilder
          }
      }
  
@@ -127,17 +135,20 @@ index ac80328..3d609e3 100644
      {
          if (state.bOnlySpectator == true)
          {
-@@ -208,14 +252,14 @@ public class FortniteReplayBuilder
+@@ -208,14 +261,18 @@ public class FortniteReplayBuilder
          if (isNewPlayer)
          {
              playerData = new PlayerData(state);
 -
 -            if (_channelToActor.TryGetValue(channelIndex, out var actorId) && actorId == GameData.RecorderId)
--            {
++            _players[channelIndex] = playerData;
++            if (_pendingInfiniteChannels.Remove(channelIndex, out var pendingInfiniteTime))
+             {
 -                playerData.IsReplayOwner = true;
--            }
++                playerData.MarkInfinite(pendingInfiniteTime);
+             }
 -
-             _players[channelIndex] = playerData;
+-            _players[channelIndex] = playerData;
          }
 +        else
 +        {
@@ -148,7 +159,7 @@ index ac80328..3d609e3 100644
  
          if (state.RebootCounter > 0 && state.RebootCounter > playerData.RebootCounter)
          {
-@@ -224,7 +268,7 @@ public class FortniteReplayBuilder
+@@ -224,7 +281,7 @@ public class FortniteReplayBuilder
  
          if (state.RebootCounter > 0 || state.bDBNO != null || state.DeathCause != null || state.DeathLocation != null)
          {
@@ -157,11 +168,33 @@ index ac80328..3d609e3 100644
          }
  
          if (state.TeamIndex > 0)
-@@ -259,12 +303,54 @@ public class FortniteReplayBuilder
+@@ -259,12 +316,76 @@ public class FortniteReplayBuilder
          }
      }
  
 -    public void UpdateKillFeed(uint channelIndex, PlayerData data, FortPlayerState state)
++    /// <summary>
++    /// Records that the player whose state owns <paramref name="channelIndex"/> is an Infinite
++    /// (a previous match's winner dropped into this match). The flag latches: a player who was
++    /// an Infinite at any point of the replay stays marked, even after their run ends.
++    /// </summary>
++    public void UpdateInfiniteState(uint channelIndex, InfinitePlayerStateComponent component, float? replayTimeSeconds = null)
++    {
++        if (component.bIsChampion != true || _onlySpectatingPlayers.Contains(channelIndex))
++        {
++            return;
++        }
++
++        if (_players.TryGetValue(channelIndex, out var playerData))
++        {
++            playerData.MarkInfinite(replayTimeSeconds);
++        }
++        else
++        {
++            _pendingInfiniteChannels.TryAdd(channelIndex, replayTimeSeconds);
++        }
++    }
++
 +    /// <summary>
 +    /// Resolves the authoritative recorder actor GUID through the current actor/channel map.
 +    /// If the mapping is unavailable, an already resolved owner remains stable; no weaker
@@ -213,7 +246,7 @@ index ac80328..3d609e3 100644
          };
  
          if (state.RebootCounter != null)
-@@ -295,7 +381,9 @@ public class FortniteReplayBuilder
+@@ -295,7 +416,9 @@ public class FortniteReplayBuilder
          entry.DeathCause ??= state.DeathCause;
          entry.DeathLocation ??= state.DeathLocation;
          entry.DeathCircumstance ??= state.DeathCircumstance;
@@ -224,7 +257,7 @@ index ac80328..3d609e3 100644
  
          KillFeed.Add(entry);
      }
-@@ -472,14 +560,62 @@ public class FortniteReplayBuilder
+@@ -472,14 +595,62 @@ public class FortniteReplayBuilder
          newWeapon.WeaponName ??= weapon.WeaponData?.Name;
      }
  
@@ -291,7 +324,7 @@ index ac80328..3d609e3 100644
  
      public void UpdateLlama(uint channelIndex, SupplyDropLlama supplyDropLlama)
 diff --git a/src/FortniteReplayReader/FortniteReplayReader.cs b/src/FortniteReplayReader/FortniteReplayReader.cs
-index 11a1e92..d9f1110 100644
+index 11a1e92..2564cc8 100644
 --- a/src/FortniteReplayReader/FortniteReplayReader.cs
 +++ b/src/FortniteReplayReader/FortniteReplayReader.cs
 @@ -72,10 +72,7 @@ public class ReplayReader : Unreal.Core.ReplayReader<FortniteReplay>
@@ -306,16 +339,19 @@ index 11a1e92..d9f1110 100644
      }
  
      protected override void OnNetDeltaRead(uint channelIndex, NetDeltaUpdate update)
-@@ -108,7 +105,7 @@ public class ReplayReader : Unreal.Core.ReplayReader<FortniteReplay>
+@@ -108,7 +105,10 @@ public class ReplayReader : Unreal.Core.ReplayReader<FortniteReplay>
                  Builder.UpdatePlaylistInfo(playlist);
                  break;
              case FortPlayerState state:
 -                Builder.UpdatePlayerState(channelIndex, state);
 +                Builder.UpdatePlayerState(channelIndex, state, CurrentReplayTimeSeconds);
++                break;
++            case InfinitePlayerStateComponent infinite:
++                Builder.UpdateInfiniteState(channelIndex, infinite, CurrentReplayTimeSeconds);
                  break;
              case PlayerPawn pawn:
                  Builder.UpdatePlayerPawn(channelIndex, pawn);
-@@ -123,7 +120,7 @@ public class ReplayReader : Unreal.Core.ReplayReader<FortniteReplay>
+@@ -123,7 +123,7 @@ public class ReplayReader : Unreal.Core.ReplayReader<FortniteReplay>
              //    Builder.UpdateExplosion(explosion);
              //    break;
              case SafeZoneIndicator safeZone:
@@ -325,7 +361,7 @@ index 11a1e92..d9f1110 100644
              case SupplyDropLlama llama:
                  Builder.UpdateLlama(channelIndex, llama);
 diff --git a/src/FortniteReplayReader/Models/GameData.cs b/src/FortniteReplayReader/Models/GameData.cs
-index d9b828d..052e852 100644
+index d9b828d..4689dfe 100644
 --- a/src/FortniteReplayReader/Models/GameData.cs
 +++ b/src/FortniteReplayReader/Models/GameData.cs
 @@ -22,6 +22,8 @@ public class GameData
@@ -360,7 +396,7 @@ index b7cb4b7..da072d4 100644
      public bool IsDowned { get; set; }
      public bool IsRevived { get; set; }
 diff --git a/src/FortniteReplayReader/Models/NetFieldExports/GameState.cs b/src/FortniteReplayReader/Models/NetFieldExports/GameState.cs
-index f2362f4..5f6e41d 100644
+index f2362f4..fad2f04 100644
 --- a/src/FortniteReplayReader/Models/NetFieldExports/GameState.cs
 +++ b/src/FortniteReplayReader/Models/NetFieldExports/GameState.cs
 @@ -1,4 +1,4 @@
@@ -369,13 +405,14 @@ index f2362f4..5f6e41d 100644
  using Unreal.Core.Contracts;
  using Unreal.Core.Models;
  using Unreal.Core.Models.Enums;
-@@ -391,3 +391,16 @@ public class GameState : INetFieldExportGroup
+@@ -390,4 +390,17 @@ public class GameState : INetFieldExportGroup
+     [NetFieldExport("RealMatchStartTime", RepLayoutCmdType.PropertyDouble)]
      public double RealMatchStartTime { get; set; }
  
 +    [NetFieldExport("KeepPlayingTogetherMatchmakingRegion", RepLayoutCmdType.PropertyString)]
 +    public string KeepPlayingTogetherMatchmakingRegion { get; set; }
 +
- }
++}
 +
 +[NetFieldExportClassNetCache("Playspace_GameState_C_ClassNetCache", minimalParseMode: ParseMode.Minimal)]
 +public class PlayspaceGameStateCache : GameStateCache
@@ -385,6 +422,28 @@ index f2362f4..5f6e41d 100644
 +[NetFieldExportGroup("/Game/Athena/Playspace_GameState.Playspace_GameState_C", minimalParseMode: ParseMode.Minimal)]
 +public class PlayspaceGameState : GameState
 +{
+ }
+diff --git a/src/FortniteReplayReader/Models/NetFieldExports/InfinitePlayerStateComponent.cs b/src/FortniteReplayReader/Models/NetFieldExports/InfinitePlayerStateComponent.cs
+new file mode 100644
+index 0000000..bc0cf52
+--- /dev/null
++++ b/src/FortniteReplayReader/Models/NetFieldExports/InfinitePlayerStateComponent.cs
+@@ -0,0 +1,16 @@
++using Unreal.Core.Attributes;
++using Unreal.Core.Contracts;
++using Unreal.Core.Models.Enums;
++
++namespace FortniteReplayReader.Models.NetFieldExports;
++
++/// <summary>
++/// Player-state component added with Fortnite Infinite (44.00, internal codename BrightCalm).
++/// It replicates on the owning player's state channel; the game calls an Infinite a "Champion".
++/// </summary>
++[NetFieldExportGroup("/BrightCalm/Components/BP_PSC_BrightCalm.BP_PSC_BrightCalm_C", minimalParseMode: ParseMode.Minimal)]
++public class InfinitePlayerStateComponent : INetFieldExportGroup
++{
++    [NetFieldExport("bIsChampion", RepLayoutCmdType.PropertyBool)]
++    public bool? bIsChampion { get; set; }
 +}
 diff --git a/src/FortniteReplayReader/Models/NetFieldExports/SafeZoneIndicator.cs b/src/FortniteReplayReader/Models/NetFieldExports/SafeZoneIndicator.cs
 index 3b17904..796231b 100644
@@ -426,7 +485,7 @@ index 3b17904..796231b 100644
      [NetFieldExport("TimeRemainingWhenPhasePaused", RepLayoutCmdType.PropertyFloat)]
      public float TimeRemainingWhenPhasePaused { get; set; }
 diff --git a/src/FortniteReplayReader/Models/PlayerData.cs b/src/FortniteReplayReader/Models/PlayerData.cs
-index f78d19f..1b1e05b 100644
+index f78d19f..0f958a4 100644
 --- a/src/FortniteReplayReader/Models/PlayerData.cs
 +++ b/src/FortniteReplayReader/Models/PlayerData.cs
 @@ -1,4 +1,4 @@
@@ -533,6 +592,35 @@ index f78d19f..1b1e05b 100644
      }
  
      public int? Id { get; set; }
+@@ -54,6 +98,28 @@ public class PlayerData
+     public int? TeamIndex { get; set; }
+     public bool IsPartyLeader { get; set; }
+     public bool IsReplayOwner { get; set; }
++
++    /// <summary>
++    /// True when the replay flagged this player as an Infinite (Fortnite Infinite, 44.00+):
++    /// a winner of a previous match who was dropped into this one.
++    /// </summary>
++    public bool IsInfinite { get; set; }
++
++    /// <summary>
++    /// Replay-frame time, in seconds, at which the Infinite flag was first observed.
++    /// </summary>
++    public float? InfiniteReplayTimeSeconds { get; set; }
++
++    internal void MarkInfinite(float? replayTimeSeconds)
++    {
++        if (IsInfinite)
++        {
++            return;
++        }
++
++        IsInfinite = true;
++        InfiniteReplayTimeSeconds = replayTimeSeconds;
++    }
+     public bool? IsGameSessionOwner { get; set; }
+     public bool? HasFinishedLoading { get; set; }
+     public bool? HasStartedPlaying { get; set; }
 diff --git a/src/FortniteReplayReader/Models/SafeZone.cs b/src/FortniteReplayReader/Models/SafeZone.cs
 index ef54a6d..128ee00 100644
 --- a/src/FortniteReplayReader/Models/SafeZone.cs
@@ -729,6 +817,41 @@ index 54f5bbf..9bcabea 100644
      public FBitArchive Archive { get; set; }
      public int PacketId { get; set; }
      public uint ChIndex { get; set; }
+diff --git a/src/Unreal.Core/Models/NetGuidCache.cs b/src/Unreal.Core/Models/NetGuidCache.cs
+index d67f1f3..5374a8e 100644
+--- a/src/Unreal.Core/Models/NetGuidCache.cs
++++ b/src/Unreal.Core/Models/NetGuidCache.cs
+@@ -65,7 +65,9 @@ public class NetGuidCache
+     private readonly Dictionary<uint, NetFieldExportGroup> _archTypeToExportGroup = new();
+     private readonly Dictionary<uint, string> _cleanedPaths = new();
+     private readonly Dictionary<string, string> _cleanedClassNetCache = new();
+-    private readonly HashSet<string> _failedPaths = new(); //Path names that didn't find an export group
++    // Path names that didn't find an export group, with the number of known export groups at that time.
++    // Export groups are often exported after the first bunch of an object, so a failed path is retried once new groups are known.
++    private readonly Dictionary<string, int> _failedPaths = new();
+     private NetFieldExportGroup? _networkGameplayTagNodeIndex { get; set; }
+ 
+     /// <summary>
+@@ -129,8 +131,8 @@ public class NetGuidCache
+                 return null;
+             }
+ 
+-            // Don't need to recheck. Some export groups are added later though
+-            if (_failedPaths.Contains(path))
++            // Only recheck a failed path if new export groups were added since the last try
++            if (_failedPaths.TryGetValue(path, out int knownGroups) && knownGroups == NetFieldExportGroupMap.Count)
+             {
+                 return null;
+             }
+@@ -177,7 +179,7 @@ public class NetGuidCache
+                 }
+             }
+ 
+-            _failedPaths.Add(path);
++            _failedPaths[path] = NetFieldExportGroupMap.Count;
+             return null;
+         }
+ 
 diff --git a/src/Unreal.Core/NetFieldParser.cs b/src/Unreal.Core/NetFieldParser.cs
 index a31b22c..46c49b4 100644
 --- a/src/Unreal.Core/NetFieldParser.cs
